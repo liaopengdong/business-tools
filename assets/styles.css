@@ -58,3 +58,99 @@ button.secondary, .button.secondary { background: #e7eddf; color: var(--ink); }
 .invoice-box { border: 1px solid var(--line); border-radius: 18px; padding: 1rem; background: #fff; }
 @media (max-width: 920px) { .hero, .calculator-layout, .content { grid-template-columns: 1fr; } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .topbar { align-items: flex-start; flex-direction: column; } .grid, .form-grid { grid-template-columns: 1fr; } h1 { font-size: 2.4rem; } }
+/* BayMaxHome catalog-first homepage */
+.catalog-home {
+  width: min(calc(100% - 28px), var(--content, 1180px));
+  margin: 18px auto 0;
+}
+.catalog-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: end;
+  padding: 18px 0 14px;
+}
+.catalog-hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.85rem, 4vw, 3.4rem);
+  line-height: 1.06;
+  letter-spacing: 0;
+}
+.catalog-hero p {
+  max-width: 78ch;
+  margin: 0;
+  color: var(--muted, #64707d);
+}
+.catalog-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.catalog-meta span,
+.catalog-cats a,
+.catalog-card small {
+  color: var(--muted, #64707d);
+  font-size: .86rem;
+}
+.catalog-meta span,
+.catalog-cats a {
+  border: 1px solid var(--line, #d9e1e7);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  padding: 7px 10px;
+  font-weight: 750;
+}
+.catalog-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.catalog-card {
+  display: grid;
+  gap: 7px;
+  min-height: 118px;
+  padding: 13px;
+  border: 1px solid var(--line, #d9e1e7);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  box-shadow: var(--shadow, 0 14px 34px rgba(31, 41, 51, .08));
+  color: var(--text, #1f2933);
+  text-decoration: none;
+}
+.catalog-card:hover {
+  border-color: #a7d7d2;
+  background: #f4fbfa;
+  text-decoration: none;
+}
+.catalog-card strong {
+  line-height: 1.15;
+  font-size: 1rem;
+}
+.catalog-card span {
+  color: var(--muted, #64707d);
+  font-size: .9rem;
+  line-height: 1.35;
+}
+.catalog-section {
+  padding: 26px 0 10px;
+}
+.catalog-section h2 {
+  margin: 0 0 12px;
+}
+@media (max-width: 980px) {
+  .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .catalog-hero { grid-template-columns: 1fr; }
+  .catalog-meta { justify-content: flex-start; }
+}
+@media (max-width: 700px) {
+  .catalog-home { width: min(calc(100% - 20px), var(--content, 1180px)); margin-top: 10px; }
+  .catalog-grid { grid-template-columns: 1fr; }
+  .catalog-card { min-height: auto; }
+}
