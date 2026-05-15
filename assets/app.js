@@ -57,3 +57,35 @@ function renderCalculator(slug){const config=tools[slug]; if(!config)return; con
 function renderInvoice(v){const subtotal=v.quantity*v.rate; const total=subtotal-v.discount+(subtotal-v.discount)*v.tax/100; const inv=document.getElementById("invoicePreview"); if(!inv)return; inv.innerHTML=`<div class="invoice-box"><h3>Invoice Preview</h3><p><strong>Client:</strong> ${v.client||"Client Name"}</p><p><strong>Description:</strong> ${v.description||"Service"}</p><p>Quantity: ${num(v.quantity)} | Rate: ${money(v.rate)}</p><p>Discount: ${money(v.discount)} | Tax: ${pct(v.tax)}</p><h3>Total: ${money(total)}</h3><button onclick="window.print()">Print invoice</button></div>`}
 function renderHome(){const grid=document.getElementById("toolGrid"); if(!grid)return; grid.innerHTML=Object.keys(toolMeta).map(slug=>`<a class="tool-card" href="calculators/${slug}/"><span class="tag">Calculator</span><h3>${toolMeta[slug][0]}</h3><span>${toolMeta[slug][1]}</span></a>`).join("");}
 document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[data-year]").forEach(n=>n.textContent=new Date().getFullYear()); const slug=document.body.dataset.tool; if(slug)renderCalculator(slug); renderHome();});
+
+// Expanded calculator aliases and formulas
+
+// Expanded calculator aliases and formulas
+Object.assign(tools, {
+  "gross-margin": { fields:[["revenue","Revenue",10000],["cogs","Cost of goods sold",6200]], calc:v=>{const gp=v.revenue-v.cogs; return [["Gross profit",money(gp)],["Gross margin",pct(gp/v.revenue*100)],["COGS ratio",pct(v.cogs/v.revenue*100)]]}, formula:"Gross margin = (Revenue - COGS) / Revenue." },
+  "net-profit-margin": { fields:[["revenue","Revenue",10000],["cogs","COGS",6000],["expenses","Operating expenses",2200]], calc:v=>{const net=v.revenue-v.cogs-v.expenses; return [["Net profit",money(net)],["Net margin",pct(net/v.revenue*100)],["Expense ratio",pct(v.expenses/v.revenue*100)]]}, formula:"Net margin = Net profit / Revenue." },
+  "target-profit-price": { fields:[["cost","Unit cost",35],["profit","Target profit per unit",20],["fees","Fee %",8]], calc:v=>{const price=(v.cost+v.profit)/(1-v.fees/100); return [["Required price",money(price)],["Target profit",money(v.profit)],["Fee estimate",money(price*v.fees/100)]]}, formula:"Price = (Cost + target profit) / (1 - fee rate)." },
+  "customer-acquisition-cost": { fields:[["spend","Marketing spend",5000],["customers","New customers",125]], calc:v=>[["CAC",money(v.spend/v.customers)],["Customers",num(v.customers)],["Spend",money(v.spend)]], formula:"CAC = Marketing spend / New customers." },
+  "ltv-calculator": { fields:[["aov","Average order value",80],["orders","Orders per year",4],["margin","Gross margin %",45],["years","Customer lifespan years",3]], calc:v=>{const ltv=v.aov*v.orders*v.years*v.margin/100; return [["Estimated LTV",money(ltv)],["Annual gross profit",money(v.aov*v.orders*v.margin/100)],["Lifetime orders",num(v.orders*v.years)]]}, formula:"LTV = AOV x orders/year x lifespan x margin." },
+  "cac-payback": { fields:[["cac","CAC",40],["monthlyProfit","Gross profit per customer/month",12]], calc:v=>[["Payback months",num(v.cac/v.monthlyProfit)],["Monthly profit",money(v.monthlyProfit)]], formula:"CAC payback = CAC / monthly gross profit per customer." },
+  "mrr-calculator": { fields:[["customers","Customers",250],["arpa","Average revenue per account",29]], calc:v=>[["MRR",money(v.customers*v.arpa)],["ARR",money(v.customers*v.arpa*12)]], formula:"MRR = Customers x average revenue per account." },
+  "churn-rate": { fields:[["start","Customers at start",1000],["lost","Customers lost",45]], calc:v=>[["Churn rate",pct(v.lost/v.start*100)],["Retained customers",num(v.start-v.lost)]], formula:"Churn rate = lost customers / starting customers." },
+  "burn-rate-runway": { fields:[["cash","Cash balance",50000],["inflow","Monthly inflow",12000],["outflow","Monthly outflow",22000]], calc:v=>{const burn=v.outflow-v.inflow; return [["Net burn",money(burn)],["Runway months",burn>0?num(v.cash/burn):"Positive cash flow"]]}, formula:"Runway = cash / monthly net burn." },
+  "inventory-turnover": { fields:[["cogs","Annual COGS",120000],["avgInventory","Average inventory",30000]], calc:v=>[["Inventory turnover",num(v.cogs/v.avgInventory)],["Days inventory outstanding",num(365/(v.cogs/v.avgInventory))]], formula:"Turnover = COGS / average inventory." },
+  "employee-cost": { fields:[["salary","Salary",70000],["benefits","Benefits %",18],["tax","Payroll tax %",8],["overhead","Overhead",6000]], calc:v=>{const total=v.salary*(1+v.benefits/100+v.tax/100)+v.overhead; return [["Fully loaded cost",money(total)],["Monthly cost",money(total/12)] ]}, formula:"Loaded cost = salary + benefits + payroll taxes + overhead." },
+  "shipping-margin": { fields:[["price","Sale price",80],["cost","Product cost",35],["shippingCharged","Shipping charged",8],["shippingCost","Shipping cost",12],["fees","Fee %",6]], calc:v=>{const profit=v.price+v.shippingCharged-v.cost-v.shippingCost-v.price*v.fees/100; return [["Profit after shipping",money(profit)],["Margin",pct(profit/v.price*100)],["Shipping loss/gain",money(v.shippingCharged-v.shippingCost)]]}, formula:"Profit = price + shipping charged - product cost - shipping cost - fees." }
+});
+Object.assign(toolMeta, {
+  "gross-margin":["Gross Margin Calculator","Calculate gross margin from revenue and cost of goods sold."],
+  "net-profit-margin":["Net Profit Margin Calculator","Calculate net profit margin after operating expenses."],
+  "target-profit-price":["Target Profit Price Calculator","Find the selling price needed to hit a target profit per unit."],
+  "customer-acquisition-cost":["Customer Acquisition Cost Calculator","Calculate CAC from marketing spend and new customers."],
+  "ltv-calculator":["Customer LTV Calculator","Estimate customer lifetime value from order value, frequency, margin, and lifespan."],
+  "cac-payback":["CAC Payback Calculator","Estimate how many months it takes to recover customer acquisition cost."],
+  "mrr-calculator":["MRR Calculator","Calculate monthly recurring revenue from customers and ARPA."],
+  "churn-rate":["Churn Rate Calculator","Calculate customer churn rate and retained customers."],
+  "burn-rate-runway":["Burn Rate and Runway Calculator","Estimate monthly burn rate and runway."],
+  "inventory-turnover":["Inventory Turnover Calculator","Estimate inventory turnover and days inventory outstanding."],
+  "employee-cost":["Employee Cost Calculator","Estimate fully loaded employee cost."],
+  "shipping-margin":["Shipping Margin Calculator","Estimate profit after shipping charged and shipping cost."]
+});
